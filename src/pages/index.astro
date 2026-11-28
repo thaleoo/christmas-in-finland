@@ -1,0 +1,409 @@
+---
+import Base from '../layouts/Base.astro';
+import Landscape from '../components/Landscape.astro';
+import DaylightDial from '../components/DaylightDial.astro';
+import TraditionArt from '../components/TraditionArt.astro';
+import SpeakerLine from '../components/SpeakerLine.astro';
+import SpeakerMark from '../components/SpeakerMark.astro';
+import ChapterHead from '../components/ChapterHead.astro';
+import Icon from '../components/Icon.astro';
+import { speakers, speakerNumber } from '../data/speakers';
+import { lines } from '../data/narration';
+import { chapters, timeline, traditions, dishes, eveMoments, peaceSteps, places, sources } from '../data/content';
+import map from '../data/finland-map.json';
+
+const chapterTitle = (id: string) => chapters.find((c) => c.id === id)!.title;
+const participation = speakers.map((s) => {
+  const mine = lines.filter((l) => l.speaker === s.id);
+  return { s, mine, words: mine.reduce((a, l) => a + l.text.split(/\s+/).length, 0) };
+});
+const pct = (p: number[]) => ({ x: (p[0] / map.w) * 100, y: (p[1] / map.h) * 100 });
+const pins: Record<string, { x: number; y: number }> = {
+  korva: pct(map.korva), rovaniemi: pct(map.rovaniemi), turku: pct(map.turku), helsinki: pct(map.helsinki),
+};
+const tableLayout: Record<string, string> = {
+  kinkku: 'a', laatikot: 'b', kala: 'c', rosolli: 'd', lohikeitto: 'e',
+  piparkakku: 'f', torttu: 'g', pulla: 'h', puuro: 'i', glogi: 'j',
+};
+---
+<Base title="Christmas in Finland — a journey into a Nordic Christmas"
+  description="An interactive English-class project about Finnish Christmas traditions, narrated by Thaleo, Sam, Cristian, Sender, Elifelec and Santiago.">
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <a class="wordmark" href="#top"><span class="wordmark__fi">Joulu</span><span class="wordmark__en">Christmas in Finland</span></a>
+    <div class="topbar__actions">
+      <button type="button" class="tbtn" data-snow-toggle aria-pressed="true"><Icon name="Snowflake" size={16} /><span data-snow-label>Snow on</span></button>
+      <button type="button" class="tbtn" data-menu-open aria-haspopup="dialog" aria-controls="menu"><Icon name="Menu" size={16} /><span>Chapters</span></button>
+    </div>
+  </header>
+
+  <!-- ===== Journey progress: one light per chapter ===== -->
+  <nav class="lights" aria-label="Journey progress">
+    <ol>
+      {chapters.map((c) => (
+        <li><a href={`#${c.id}`} data-light={c.id}><span class="lights__dot"></span><span class="lights__label">{c.short}</span></a></li>
+      ))}
+    </ol>
+  </nav>
+
+  <dialog class="menu" id="menu" aria-labelledby="menu-title">
+    <div class="menu__inner">
+      <div class="menu__head">
+        <h2 id="menu-title">The journey</h2>
+        <button type="button" class="tbtn" data-menu-close><Icon name="X" size={18} /><span class="sr-only">Close</span></button>
+      </div>
+      <ol class="menu__list">
+        {chapters.map((c, i) => {
+          const who = [...new Set(lines.filter((l) => l.chapter === c.id).map((l) => l.speaker))];
+          return (
+            <li><a href={`#${c.id}`} data-menu-link>
+              <span class="menu__n">{i + 1}</span><span class="menu__t">{c.title}</span>
+              <span class="menu__who">{who.map((id) => <SpeakerMark id={id} size="sm" />)}</span>
+            </a></li>
+          );
+        })}
+        <li><a href="#voices" data-menu-link><span class="menu__n">·</span><span class="menu__t">Who speaks where</span></a></li>
+        <li><a href="#sources" data-menu-link><span class="menu__n">·</span><span class="menu__t">Sources</span></a></li>
+      </ol>
+    </div>
+  </dialog>
+
+  <canvas class="snow" data-snow aria-hidden="true"></canvas>
+
+  <main>
+    <!-- ===== Opening ===== -->
+    <section class="opening" id="top" aria-labelledby="title">
+      <Landscape />
+      <div class="opening__copy">
+        <p class="opening__kicker">An English-class journey · Finland, December</p>
+        <h1 id="title" class="opening__title"><span>Christmas</span> <em>in</em> <span>Finland</span></h1>
+        <p class="opening__sub">A journey into the traditions, warmth and quiet magic of a Nordic Christmas.</p>
+        <a class="enter" href="#winter">Enter the winter <Icon name="ArrowRight" size={18} /></a>
+        <p class="opening__team">Told by {speakers.map((s, i) => <>{i > 0 && (i === speakers.length - 1 ? ' and ' : ', ')}<span style={`--c:${s.color}`}>{s.name}</span></>)}</p>
+      </div>
+      <p class="opening__hint">Audio never plays by itself. Press a speaker to hear their voice.</p>
+    </section>
+
+    <!-- ===== 1. Winter ===== -->
+    <section class="chapter ch-winter" id="winter" aria-labelledby="winter-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="winter" />
+        <div class="winter__grid">
+          <div class="winter__text">
+            <p class="lede">In December, Finland lives in the blue hour. The sun comes late and leaves early — and in the far north it does not come at all.</p>
+            <p>That is why light matters so much at Christmas here. Candles in every window, lanterns on the snow, streets of lights in the cities. A Finnish Christmas is, first of all, a way to answer the dark.</p>
+            <div class="voices">
+              <SpeakerLine n={1} />
+              <SpeakerLine n={2} />
+            </div>
+          </div>
+          <DaylightDial />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. Season ===== -->
+    <section class="chapter ch-season" id="season" aria-labelledby="season-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="season" />
+        <p class="lede lede--narrow">Christmas in Finland is not one day. It is a string of small lights, from late November to the middle of January. Choose a light.</p>
+      </div>
+      <div class="garland" data-tabs>
+        <svg class="garland__wire" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,10 Q62,50 125,18 T250,18 T375,18 T500,18 T625,18 T750,18 T875,18 T1000,10" />
+        </svg>
+        <div class="garland__bulbs" role="tablist" aria-label="Christmas season dates">
+          {timeline.map((t, i) => (
+            <button type="button" role="tab" id={`tl-tab-${i}`} aria-controls={`tl-panel-${i}`}
+              aria-selected={i === 4 ? 'true' : 'false'} tabindex={i === 4 ? 0 : -1} class:list={['bulb', { 'bulb--main': i === 4 }]}>
+              <span class="bulb__glass"></span>
+              <span class="bulb__date">{t.date}</span>
+            </button>
+          ))}
+        </div>
+        <div class="garland__panels wrap">
+          {timeline.map((t, i) => (
+            <div role="tabpanel" id={`tl-panel-${i}`} aria-labelledby={`tl-tab-${i}`} class="tlpanel" hidden={i !== 4}>
+              <p class="tlpanel__date">{t.date}</p>
+              <h3 class="tlpanel__title">{t.label}</h3>
+              <p>{t.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="wrap voices voices--row">
+        <SpeakerLine n={3} /><SpeakerLine n={4} /><SpeakerLine n={5} />
+      </div>
+    </section>
+
+    <!-- ===== 3. Traditions ===== -->
+    <section class="chapter ch-traditions" id="traditions" aria-labelledby="traditions-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="traditions" />
+        <div class="rituals" data-tabs data-tabs-vertical>
+          <div class="rituals__list" role="tablist" aria-orientation="vertical" aria-label="Traditions">
+            {traditions.map((t, i) => (
+              <button type="button" role="tab" id={`tr-tab-${t.id}`} aria-controls={`tr-panel-${t.id}`}
+                aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="ritual">
+                <span class="ritual__name" lang={t.id === 'candles' || t.id === 'tontut' ? 'en' : 'fi'}>{t.name}</span>
+                <span class="ritual__gloss">{t.gloss}</span>
+              </button>
+            ))}
+          </div>
+          <div class="rituals__stage">
+            {traditions.map((t, i) => (
+              <div role="tabpanel" id={`tr-panel-${t.id}`} aria-labelledby={`tr-tab-${t.id}`} class="rpanel" hidden={i !== 0}>
+                {t.id === 'puuro' ? (
+                  <div class="almond" data-almond>
+                    <p class="almond__q" id="almond-q">One bowl has the almond. Choose a bowl.</p>
+                    <div class="almond__bowls" role="group" aria-labelledby="almond-q">
+                      {[1, 2, 3].map((b) => (
+                        <button type="button" class="bowl" data-bowl={b} aria-label={`Bowl ${b}`}>
+                          <svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="22" rx="50" ry="12" fill="#f6efe1" /><path d="M10 22 Q14 74 60 74 Q106 74 110 22" fill="#2c4366" stroke="#cfdbe8" stroke-width="2" /><circle cx="48" cy="20" r="3" fill="#d9a35c" /><circle cx="70" cy="24" r="2.5" fill="#d9a35c" /><ellipse class="bowl__almond" cx="60" cy="20" rx="9" ry="5" fill="#c08a4e" /></svg>
+                        </button>
+                      ))}
+                    </div>
+                    <p class="almond__result" aria-live="polite" data-almond-result></p>
+                    <button type="button" class="textbtn" data-almond-reset hidden>Hide it again</button>
+                  </div>
+                ) : <TraditionArt id={t.id} />}
+                <div class="rpanel__text">
+                  <h3>{t.name} <span>{t.gloss}</span></h3>
+                  <p>{t.text}</p>
+                  {(i < 5) && <SpeakerLine n={t.line} />}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p class="aside-note">The Declaration of Christmas Peace has its own moment in <a href="#eve-noon">Christmas Eve</a>.</p>
+      </div>
+    </section>
+
+    <!-- ===== 4. Taste ===== -->
+    <section class="chapter ch-taste" id="taste" aria-labelledby="taste-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="taste" />
+        <p class="lede lede--narrow">The Joulupöytä — “Christmas table” — is a buffet that grew from centuries-old recipes and spread across Finland in the 1800s. Choose a dish.</p>
+        <div class="feast" data-feast>
+          <div class="table" role="group" aria-label="The Christmas table">
+            <div class="table__runner" aria-hidden="true"></div>
+            {dishes.map((d, i) => (
+              <button type="button" class:list={['plate', `plate--${d.id}`]} style={`grid-area:${tableLayout[d.id]};--f1:${d.tone[0]};--f2:${d.tone[1]}`}
+                data-dish={d.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="dish-card">
+                <span class="plate__food" aria-hidden="true"></span>
+                <span class="plate__name" lang="fi">{d.name}</span>
+              </button>
+            ))}
+          </div>
+          <aside class="dish" id="dish-card" aria-live="polite">
+            {dishes.map((d, i) => (
+              <div class="dish__item" data-dish-card={d.id} hidden={i !== 0}>
+                <p class="dish__group">{d.group}</p>
+                <h3 lang="fi">{d.name}</h3>
+                <p class="dish__en">{d.en}</p>
+                <p>{d.text}</p>
+              </div>
+            ))}
+          </aside>
+        </div>
+        <div class="voices voices--grid">
+          <SpeakerLine n={11} /><SpeakerLine n={12} /><SpeakerLine n={13} /><SpeakerLine n={14} />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. Christmas Eve ===== -->
+    <section class="chapter ch-eve" id="eve" aria-labelledby="eve-title" data-chapter>
+      <div class="eve">
+        <div class="eve__sky" data-sky="morning" aria-hidden="true">
+          <div class="eve__sun"></div>
+          <div class="eve__moon"></div>
+          <div class="eve__stars"></div>
+          <svg class="eve__land" viewBox="0 0 600 200" preserveAspectRatio="none">
+            <path d="M0,120 C120,95 220,110 330,100 C430,92 520,108 600,98 L600,200 L0,200Z" fill="#1a2a44" />
+            <path d="M0,150 C160,135 300,152 600,138 L600,200 L0,200Z" fill="#c9d6e6" class="eve__snow" />
+            <g class="eve__candles">{[60, 110, 150, 205, 250, 300, 345, 395, 440, 500, 540].map((x, i) => <circle cx={x} cy={160 + (i % 3) * 8} r="2.6" fill="#ffc768" />)}</g>
+          </svg>
+          <p class="eve__clock" data-sky-label>Morning</p>
+        </div>
+        <div class="eve__steps">
+          <ChapterHead id="eve" kicker="Chapter five · 24 December" />
+          <p class="lede">In Finland, Christmas Eve is the main event. It begins with breakfast and ends in candlelight. Scroll through the day.</p>
+          {eveMoments.map((m) => (
+            <article class="step" id={`eve-${m.id}`} data-step={m.sky} data-time={m.time}>
+              <p class="step__time">{m.time}</p>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+              {m.id === 'noon' && (
+                <details class="ceremony">
+                  <summary><Icon name="ListOrdered" size={16} /> How the ceremony goes, step by step</summary>
+                  <ol>{peaceSteps.map((s) => <li>{s}</li>)}</ol>
+                  <p class="ceremony__note">Its roots are in medieval Nordic law: crimes during the 20 days of Christmas were punished more strictly. The words are still a warning, but they have had no legal power since 1889.</p>
+                </details>
+              )}
+              {m.id !== 'dusk' && <SpeakerLine n={m.line} />}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. Lapland ===== -->
+    <section class="chapter ch-lapland" id="lapland" aria-labelledby="lapland-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="lapland" />
+        <div class="lapland__grid">
+          <div class="lapland__text">
+            <blockquote class="knock">
+              <p lang="fi">“Onko täällä kilttejä lapsia?”</p>
+              <footer>“Are there any good children here?” — Joulupukki, at the door</footer>
+            </blockquote>
+            <p>The Finnish Santa mixes Saint Nicholas with an older local figure: the <em lang="fi">nuuttipukki</em>, people in goat costumes who visited farms in January asking for food and drink. From them, Joulupukki got his name — <em>pukki</em> means “goat” — and his habit of visiting in person while children are awake. Home visits began in the 1920s.</p>
+            <SpeakerLine n={19} />
+          </div>
+          <div class="atlas" data-atlas>
+            <div class="atlas__map">
+              <svg viewBox={`-6 -6 ${map.w + 12} ${map.h + 12}`} aria-hidden="true">
+                <path d={map.d} class="atlas__land" />
+                <line x1="-6" x2={map.w + 6} y1={map.circleY} y2={map.circleY} class="atlas__circle" />
+                <text x="-4" y={map.circleY + 13} text-anchor="start" class="atlas__circle-lbl">Arctic Circle</text>
+              </svg>
+              {places.map((p, i) => (
+                <button type="button" class:list={['pin', `pin--${p.kind === 'Folklore' ? 'myth' : 'real'}`]} style={`left:${pins[p.id].x}%;top:${pins[p.id].y}%`}
+                  data-pin={p.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="atlas-card">
+                  <span class="pin__dot" aria-hidden="true"></span><span class="pin__name">{p.name}</span>
+                </button>
+              ))}
+            </div>
+            <div class="atlas__card" id="atlas-card" aria-live="polite">
+              {places.map((p, i) => (
+                <div data-pin-card={p.id} hidden={i !== 0}>
+                  <p class:list={['tag', p.kind === 'Folklore' ? 'tag--myth' : 'tag--real']}>{p.kind}</p>
+                  <h3>{p.name}</h3>
+                  <p>{p.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div class="voices voices--row">
+          <SpeakerLine n={20} /><SpeakerLine n={21} />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. Gifts ===== -->
+    <section class="chapter ch-gifts" id="gifts" aria-labelledby="gifts-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="gifts" />
+        <ol class="gifts">
+          <li class="gift">
+            <svg viewBox="0 0 120 90" aria-hidden="true" class="gift__art"><rect x="14" y="18" width="92" height="60" fill="none" stroke="#cfdbe8" stroke-width="2" /><path d="M14 18 L60 52 L106 18" fill="none" stroke="#cfdbe8" stroke-width="2" /><circle cx="94" cy="30" r="7" fill="#b23a3a" /></svg>
+            <h3>First, a letter</h3>
+            <p>Before Christmas, children write to Joulupukki about their wishes and their good actions of the year. Santa Claus’ Main Post Office in Rovaniemi receives more than 500,000 letters a year.</p>
+          </li>
+          <li class="gift">
+            <svg viewBox="0 0 120 90" aria-hidden="true" class="gift__art"><path d="M30 64 a10 8 0 1 1 0 -0.1 M40 64 V20 l40 -8 v44 M80 56 a10 8 0 1 1 0 -0.1" fill="none" stroke="#cfdbe8" stroke-width="2" /><path d="M40 30 l40 -8" stroke="#f2b35b" stroke-width="2" /></svg>
+            <h3>Then, a song</h3>
+            <p>Joulupukki knocks, sits down and listens. The children sing a Christmas song, and then they help him give out the presents.</p>
+          </li>
+          <li class="gift">
+            <svg viewBox="0 0 120 90" aria-hidden="true" class="gift__art"><path d="M26 30 h56 c0 26 -10 42 -28 42 s-28 -16 -28 -42z" fill="none" stroke="#cfdbe8" stroke-width="2" /><path d="M82 34 c18 -2 22 18 4 22" fill="none" stroke="#cfdbe8" stroke-width="2" /><path d="M30 40 c10 4 38 4 48 0" stroke="#f2b35b" stroke-width="1.5" /><path d="M36 54 c8 3 28 3 36 0" stroke="#5a6f8f" stroke-width="1.5" /></svg>
+            <h3 lang="fi">The kuksa</h3>
+            <p>A cup carved by hand from birch wood, in the tradition of Sámi craft. To give a kuksa is to say: I wish you happiness.</p>
+          </li>
+        </ol>
+        <SpeakerLine n={22} />
+        <div class="peace">
+          <p class="peace__fi" lang="fi">Rauhallista Joulua</p>
+          <p class="peace__en">“A peaceful Christmas.” Not the biggest party — the calmest one. The market closes on 22 December, Senate Square empties, and the country stays home.</p>
+          <SpeakerLine n={23} />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. Finale ===== -->
+    <section class="chapter ch-finale" id="finale" aria-labelledby="finale-title" data-chapter>
+      <div class="wrap">
+        <ChapterHead id="finale" kicker="The last chapter" />
+        <p class="lede lede--narrow">Six voices told this story. Light one candle for each.</p>
+        <div class="vigil" data-vigil>
+          <ul class="vigil__row">
+            {speakers.map((s) => (
+              <li>
+                <button type="button" class="candle" data-candle={s.id} aria-pressed="false" style={`--c:${s.color}`}>
+                  <svg viewBox="0 0 60 150" aria-hidden="true">
+                    <circle class="candle__halo" cx="30" cy="30" r="28" />
+                    <path class="candle__flame" d="M30 44 c-9 -8 -7 -20 0 -30 c7 10 9 22 0 30z" />
+                    <line x1="30" y1="44" x2="30" y2="52" stroke="#222" stroke-width="2" />
+                    <rect x="16" y="52" width="28" height="92" rx="2" class="candle__wax" />
+                  </svg>
+                  <span class="candle__name">{s.name}</span>
+                  <span class="sr-only" data-candle-state>, not lit</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" class="textbtn" data-candle-all>Light them all</button>
+          <div class="vigil__end" data-vigil-end hidden>
+            <p class="vigil__quote">When the dark is long, light is something you share.</p>
+            <SpeakerLine n={24} />
+            <p class="vigil__greeting" lang="fi">Hyvää joulua!</p>
+            <p class="vigil__greeting-en">Merry Christmas — from all six of us.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Participation overview ===== -->
+    <section class="appendix" id="voices" aria-labelledby="voices-title">
+      <div class="wrap">
+        <h2 id="voices-title" class="appendix__title">Who speaks where</h2>
+        <p class="appendix__lead">Every team member speaks four times, in four different chapters. All six say the final greeting together.</p>
+        <div class="roster">
+          {participation.map(({ s, mine, words }) => (
+            <article class="roster__row" style={`--c:${s.color}`}>
+              <SpeakerMark id={s.id} size="lg" />
+              <div class="roster__who">
+                <h3>{s.name}</h3>
+                <p>Speaker {speakerNumber(s.id)} · {words} words · <span data-roster-status={s.id}>recordings: checking…</span></p>
+              </div>
+              <ol class="roster__lines">
+                {mine.map((l) => (
+                  <li><a href={`#${l.chapter}`}><span class="roster__n">{l.n}</span>{chapterTitle(l.chapter)}</a></li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Sources ===== -->
+    <section class="appendix appendix--sources" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <h2 id="sources-title" class="appendix__title">Sources</h2>
+        <ol class="sources">
+          {sources.map((s) => <li>{s.url ? <a href={s.url} rel="noopener" target="_blank">{s.title}</a> : s.title}</li>)}
+        </ol>
+        <p class="credits">All illustrations are original vector drawings made for this project. Narration is recorded by the team members named above. Where the research separated folklore from fact (Korvatunturi, sauna spirits), the site labels it as folklore.</p>
+        <p class="credits">English-class project · {new Date().getFullYear()}</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Now-playing bar ===== -->
+  <div class="player" data-player hidden role="region" aria-label="Narration player">
+    <span class="player__mark" data-player-mark></span>
+    <div class="player__info">
+      <p class="player__name" data-player-name></p>
+      <p class="player__where" data-player-where></p>
+      <div class="player__bar"><span data-player-progress></span></div>
+    </div>
+    <button type="button" class="tbtn" data-player-toggle><span data-player-toggle-label>Pause</span></button>
+    <button type="button" class="tbtn" data-player-next hidden><Icon name="SkipForward" size={16} /><span class="sr-only">Next voice</span></button>
+    <button type="button" class="tbtn" data-player-close><Icon name="X" size={16} /><span class="sr-only">Stop narration</span></button>
+  </div>
+</Base>

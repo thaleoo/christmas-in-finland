@@ -1,0 +1,48 @@
+---
+/**
+ * 24-hour dial (midnight at the bottom, noon at the top).
+ * Helsinki, winter solstice: sunrise ≈ 9:24, sunset ≈ 15:13.
+ * Northern Lapland during kaamos: the sun does not rise; a few hours of twilight
+ * around midday (drawn approximately, 10:00–14:00).
+ */
+const R = 120, C = 150;
+const pt = (h: number, r = R) => {
+  const a = ((h / 24) * 360 + 180) * (Math.PI / 180);
+  return [C + r * Math.sin(a), C - r * Math.cos(a)];
+};
+const arc = (h1: number, h2: number, r = R) => {
+  const [x1, y1] = pt(h1, r), [x2, y2] = pt(h2, r);
+  const large = h2 - h1 > 12 ? 1 : 0;
+  return `M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)}`;
+};
+const ticks = Array.from({ length: 24 }, (_, h) => {
+  const [x1, y1] = pt(h, R + 14), [x2, y2] = pt(h, R + (h % 6 === 0 ? 24 : 19));
+  return { x1, y1, x2, y2, h };
+});
+const labels = [0, 6, 12, 18].map((h) => ({ h, p: pt(h, R + 40) }));
+const sunH = pt(12.3, R);
+---
+<div class="dial" data-dial data-place="helsinki">
+  <div class="dial__toggle" role="group" aria-label="Choose a place">
+    <button type="button" aria-pressed="true" data-dial-set="helsinki">Helsinki</button>
+    <button type="button" aria-pressed="false" data-dial-set="lapland">Northern Lapland</button>
+  </div>
+  <svg viewBox="0 0 300 300" class="dial__svg" role="img" aria-labelledby="dial-desc">
+    <circle cx={C} cy={C} r={R} fill="none" stroke="#1c2c46" stroke-width="22" />
+    {ticks.map((t) => <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="#3c5272" stroke-width={t.h % 6 === 0 ? 2 : 1} />)}
+    {labels.map((l) => <text x={l.p[0]} y={l.p[1] + 4} text-anchor="middle" class="dial__lbl">{String(l.h).padStart(2, '0')}</text>)}
+    <g class="dial__hel">
+      <path d={arc(9.4, 15.22)} fill="none" stroke="#f2b35b" stroke-width="22" />
+      <path d={arc(8.5, 9.4)} fill="none" stroke="#6c7fa6" stroke-width="22" opacity=".7" />
+      <path d={arc(15.22, 16.1)} fill="none" stroke="#6c7fa6" stroke-width="22" opacity=".7" />
+      <circle cx={sunH[0]} cy={sunH[1] + 34} r="9" fill="#f2b35b" />
+    </g>
+    <g class="dial__lap">
+      <path d={arc(10, 14)} fill="none" stroke="#7b8fc0" stroke-width="22" opacity=".85" />
+    </g>
+  </svg>
+  <p class="dial__read" id="dial-desc" aria-live="polite">
+    <span class="dial__hel-t"><strong>About 6 hours</strong> of daylight on the shortest day. Sunrise around 9:24, sunset around 15:13.</span>
+    <span class="dial__lap-t"><strong>No sunrise at all.</strong> During kaamos, the polar night, there are only a few hours of blue and pink twilight around midday.</span>
+  </p>
+</div>

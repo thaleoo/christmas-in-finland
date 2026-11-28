@@ -1,0 +1,40 @@
+---
+/**
+ * One narrated line: who speaks, a play control, and the transcript.
+ * Audio is loaded from audio/line-XX.mp3; if the file is missing the
+ * block shows "Recording not added yet" and the transcript stays available.
+ */
+import { line, audioFile } from '../data/narration';
+import { speakerById, speakerNumber } from '../data/speakers';
+import SpeakerMark from './SpeakerMark.astro';
+import Icon from './Icon.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+interface Props { n: number; tone?: 'dark' | 'light'; compact?: boolean }
+const { n, tone = 'dark', compact = false } = Astro.props;
+const l = line(n);
+const s = speakerById(l.speaker);
+const tid = `t-${n}`;
+// Checked when the site is built: does public/audio/line-XX.mp3 exist?
+const hasAudio = fs.existsSync(path.join(process.cwd(), 'public', audioFile(n)));
+---
+<figure class:list={['voice', `voice--${tone}`, { 'voice--compact': compact, 'is-missing': !hasAudio }]}
+  data-has-audio={hasAudio ? 'true' : 'false'}
+  data-line={n} data-src={audioFile(n)} data-speaker={s.id} data-name={s.name}
+  data-chapter={l.chapter} style={`--c:${s.color}`}>
+  <button class="voice__play" type="button" aria-describedby={`who-${n}`} data-play={n}>
+    <span class="voice__ring"><SpeakerMark id={s.id} /></span>
+    <span class="voice__glyph voice__glyph--play"><Icon name="Play" size={14} /></span>
+    <span class="voice__glyph voice__glyph--pause"><Icon name="Pause" size={14} /></span>
+    <span class="sr-only" data-play-label>{hasAudio ? `Play ${s.name}'s narration` : `${s.name}'s recording is not added yet. Open the transcript.`}</span>
+  </button>
+  <figcaption class="voice__meta" id={`who-${n}`}>
+    <span class="voice__name">{s.name}</span>
+    <span class="voice__role">Speaker {speakerNumber(s.id)} · line {n}</span>
+    <span class="voice__status" data-status>{hasAudio ? 'Recorded voice' : 'Recording not added yet — read the transcript'}</span>
+  </figcaption>
+  <details class="voice__script">
+    <summary>Transcript</summary>
+    <blockquote id={tid} lang="en">{l.text}</blockquote>
+  </details>
+</figure>

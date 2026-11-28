@@ -1,0 +1,82 @@
+---
+/** Small line illustrations for each tradition. Stroke-based, amber on night blue. */
+interface Props { id: string }
+const { id } = Astro.props;
+const A = '#f2b35b', S = '#cfdbe8', D = '#5a6f8f';
+// himmeli: an octahedron with a small one below, drawn as straw lines
+const hm = (cx: number, cy: number, r: number) => {
+  const top = [cx, cy - r * 1.3], bot = [cx, cy + r * 1.3];
+  const ring = [[cx - r, cy], [cx - r * 0.35, cy + r * 0.25], [cx + r, cy], [cx + r * 0.35, cy - r * 0.25]];
+  let d = '';
+  for (const p of ring) d += `M${top}L${p}M${bot}L${p}`;
+  d += `M${ring.map((p) => p.join(',')).join('L')}Z`;
+  return d;
+};
+---
+<svg viewBox="0 0 320 240" class={`tart tart--${id}`} aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  {id === 'pikkujoulu' && (
+    <g>
+      <path d="M118 120 h84 l-8 78 a10 10 0 0 1 -10 9 h-48 a10 10 0 0 1 -10 -9z" stroke={S} stroke-width="2.5" />
+      <path d="M202 140 c22 0 22 34 -4 34" stroke={S} stroke-width="2.5" />
+      <path d="M124 134 h72" stroke={A} stroke-width="8" opacity=".85" />
+      <g class="steam" stroke={S} stroke-width="2" opacity=".7">
+        <path d="M140 108 c-10 -14 10 -22 0 -38" /><path d="M160 104 c-10 -14 10 -24 0 -44" /><path d="M180 108 c-10 -14 10 -22 0 -36" />
+      </g>
+      <g fill={A} stroke="none"><circle cx="70" cy="70" r="3" /><circle cx="250" cy="56" r="2.5" /><circle cx="262" cy="150" r="2" /><circle cx="58" cy="168" r="2.5" /></g>
+      <path d="M58 70 l12 -10 12 10 -12 10z M240 150 l10 -8 10 8 -10 8z" stroke={A} stroke-width="1.6" />
+    </g>
+  )}
+  {id === 'sauna' && (
+    <g>
+      <path d="M40 200 h240 M60 200 v-30 h200 v30 M90 170 v-34 h160 v34" stroke={S} stroke-width="2.5" />
+      <path d="M96 150 h148 M66 184 h188" stroke={D} stroke-width="1.5" />
+      <rect x="30" y="118" width="44" height="82" rx="3" stroke={S} stroke-width="2.5" />
+      <g fill={A} stroke="none" opacity=".9"><circle cx="42" cy="114" r="7" /><circle cx="56" cy="110" r="8" /><circle cx="66" cy="115" r="6" /></g>
+      <g class="steam" stroke={S} stroke-width="2" opacity=".6">
+        <path d="M44 98 c-8 -12 8 -20 0 -34" /><path d="M60 94 c-8 -12 8 -22 0 -40" />
+      </g>
+      <path d="M270 120 v-60 h-40" stroke={D} stroke-width="1.5" stroke-dasharray="3 5" />
+      <circle cx="270" cy="54" r="10" stroke={A} stroke-width="2" />
+    </g>
+  )}
+  {id === 'candles' && (
+    <g>
+      <path d="M20 206 c80 -10 200 -10 280 0" stroke={D} stroke-width="1.5" />
+      {[60, 112, 160, 208, 258].map((x, i) => (
+        <g transform={`translate(${x} ${190 - (i % 2) * 12})`}>
+          <path d="M-12 0 h24 v-30 l-4 -8 h-16 l-4 8z" stroke={S} stroke-width="2" />
+          <path class="flame" d="M0 -12 c-6 -6 -4 -14 0 -20 c4 6 6 14 0 20z" fill={A} stroke="none" />
+          <circle cx="0" cy="-16" r="16" fill={A} opacity=".12" stroke="none" />
+        </g>
+      ))}
+      <path d="M160 40 v70 M138 62 h44" stroke={S} stroke-width="2.5" />
+    </g>
+  )}
+  {id === 'himmeli' && (
+    <g class="himmeli">
+      <path d="M160 10 v26" stroke={S} stroke-width="1.5" />
+      <path d={hm(160, 92, 54)} stroke={A} stroke-width="2" />
+      <path d="M160 162 v10" stroke={S} stroke-width="1.5" />
+      <path d={hm(160, 196, 18)} stroke={A} stroke-width="1.8" />
+    </g>
+  )}
+  {id === 'tontut' && (
+    <g>
+      <path d="M120 200 l40 -140 l40 140z" stroke={S} stroke-width="2.5" />
+      <path d="M126 180 h68" stroke={S} stroke-width="2.5" />
+      <path d="M132 160 l28 -100 l28 100" fill="#b23a3a" stroke="none" opacity=".85" />
+      <path d="M140 182 c6 22 34 22 40 0" stroke={S} stroke-width="2.5" />
+      <ellipse cx="160" cy="174" rx="8" ry="6" fill="#e8b7a0" stroke="none" />
+      <g transform="translate(250 186)">
+        <path d="M-16 14 h32 l-4 -34 h-24z" stroke={S} stroke-width="2" />
+        <circle cx="0" cy="-2" r="24" fill={A} opacity=".18" stroke="none" />
+        <circle class="flame" cx="0" cy="0" r="4" fill={A} stroke="none" />
+      </g>
+      <g transform="translate(66 192)">
+        <path d="M-14 12 h28 l-4 -28 h-20z" stroke={S} stroke-width="2" />
+        <circle cx="0" cy="0" r="20" fill={A} opacity=".18" stroke="none" />
+        <circle class="flame" cx="0" cy="0" r="3.5" fill={A} stroke="none" />
+      </g>
+    </g>
+  )}
+</svg>

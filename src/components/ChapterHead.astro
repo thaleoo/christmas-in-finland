@@ -1,0 +1,17 @@
+---
+import { chapters } from '../data/content';
+import { linesFor, type ChapterId } from '../data/narration';
+import Icon from './Icon.astro';
+interface Props { id: ChapterId; kicker?: string }
+const { id, kicker } = Astro.props;
+const i = chapters.findIndex((c) => c.id === id);
+const c = chapters[i];
+const count = linesFor(id).length;
+---
+<header class="chead">
+  <p class="chead__kicker">{kicker ?? `Chapter ${['one','two','three','four','five','six','seven','eight'][i]}`}</p>
+  <h2 class="chead__title" id={`${id}-title`}>{c.title}</h2>
+  <button class="chead__play" type="button" data-play-chapter={id}>
+    <Icon name="AudioLines" size={16} /> Play chapter <span class="chead__count">{count} {count === 1 ? 'voice' : 'voices'}</span>
+  </button>
+</header>
